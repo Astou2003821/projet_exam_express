@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion des Tâches</title>
+    <link rel="stylesheet" href="/style.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .nav-link.active {
+            background-color: #0d6efd !important;
+        }
+
+        .table-danger {
+            background-color: #f8d7da !important;
+        }
+
+        .badge {
+            font-size: 0.9em;
+            padding: 0.5em 0.8em;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container mt-4">
+        <h1 class="text-center mb-4">Gestion des Tâches</h1>
+
+        <nav class="nav nav-pills nav-justified mb-4">
+            <a class="nav-link <%= page === 'accueil' ? 'active' : '' %>" href="/">Accueil</a>
+            <a class="nav-link <%= page === 'ajout' ? 'active' : '' %>" href="/ajout">Ajouter</a>
+            <a class="nav-link <%= page === 'tableau' ? 'active' : '' %>" href="/tableau-de-bord">Tableau de bord</a>
+        </nav>
+
+        <!-- page d'acceuil -->
+        <% if (page==='accueil' ) { %>
+            <!-- Filtres -->
+            <div class="card mb-4">
+                <div class="card-header">Filtres</div>
+                <div class="card-body">
+                    <form method="GET" action="/">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <input type="text" name="recherche" class="form-control" placeholder="Rechercher..."
+                                    value="<%= filtres.recherche %>">
+                            </div>
+                            <div class="col-md-3">
+                                <select name="statut" class="form-control">
+                                    <option value="tous" <%=filtres.statut==='tous' ? 'selected' : '' %>>Tous</option>
+                                    <option value="a faire" <%=filtres.statut==='a faire' ? 'selected' : '' %>>À faire
+                                    </option>
+                                    <option value="en cours" <%=filtres.statut==='en cours' ? 'selected' : '' %>>En
+                                        cours</option>
+                                    <option value="termine" <%=filtres.statut==='termine' ? 'selected' : '' %>>Terminée
+                                    </option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <select name="priorite" class="form-control">
+                                    <option value="toutes" <%=filtres.priorite==='toutes' ? 'selected' : '' %>>Toutes
+                                    </option>
+                                    <option value="basse" <%=filtres.priorite==='basse' ? 'selected' : '' %>>Basse
+                                    </option>
+                                    <option value="moyenne" <%=filtres.priorite==='moyenne' ? 'selected' : '' %>>Moyenne
+                                    </option>
+                                    <option value="haute" <%=filtres.priorite==='haute' ? 'selected' : '' %>>Haute
+                                    </option>
+                                </select>
+                            </div>
+                            <div class="col-md-2">
+                                <button type="submit" class="btn btn-primary w-100">Filtrer</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Alertes de retard -->
+            <% taches.forEach(tache=> { %>
+                <% if (tache.enRetard) { %>
+                    <div class="alert alert-warning alert-dismissible fade show">
+                        "<strong>
+                            <%= tache.titre %>
+                        </strong>" est en retard ! (<%= new Date(tache.date_limite).toLocaleDateString('fr-FR') %>)
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                    <% } %>
+                        <% }) %>
+
+                            <!-- Liste des tâches -->
+                            <div class="card">
+                                <div class="card-header">Liste des tâches</div>
+                                <div class="card-body">
+                                    <table class="table table-striped">
+                                        <thead>
+                                            <tr>
+                                                <th>Titre</th>
+                                                <th>Description</th>
+                                                <th>Priorité</th>
+                                                <th>Statut</th>
+                                                <th>Date création</th>
+                                                <th>Date limite</th>
+                                                <th>Responsable</th>
+                                                <th>Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <% if (taches.length> 0) { %>
+                                                <% taches.forEach(tache=> { %>
+                                                    <tr class="<%= tache.enRetard ? 'table-danger' : '' %>">
+                                                        <td><strong>
+                                                                <%= tache.titre %>
+                                                            </strong></td>
+                                                        <td>
+                                                            <%= tache.description %>
+                                                        </td>
+                                                        <td class="<%= 
+                                            tache.priorite === 'haute' ? 'text-danger' : 
+                                            tache.priorite === 'moyenne' ? 'text-warning' : 
+                                            'text-success' %> fw-bold">
+                                                            <%= tache.priorite %>
+                                                        </td>
+                                                        <td>
+                                                            <span class="badge <%= 
+                                                tache.statut === 'a faire' ? 'bg-warning' : 
+                                                tache.statut === 'en cours' ? 'bg-info' : 
+                                                'bg-success' %>">
+                                                                <%= tache.statut %>
+                                                            </span>
+                                                        </td>
+                                                        <td>
+                                                            <%= new
+                                                                Date(tache.date_creation).toLocaleDateString('fr-FR') %>
+                                                        </td>
+                                                        <td>
+                                                            <%= new Date(tache.date_limite).toLocaleDateString('fr-FR')
+                                                                %>
+                                                        </td>
+                                                        <td>
+                                                            <%= tache.responsable %>
+                                                        </td>
+                                                        <td>
+                                                            <a href="/changer-statut/<%= tache.id %>"
+                                                                class="btn btn-sm btn-primary">Changer</a>
+                                                            <% if (tache.statut==='a faire' || tache.statut==='en cours'
+                                                                ) { %>
+                                                                <a href="/modifier/<%= tache.id %>"
+                                                                    class="btn btn-sm btn-warning">Modifier</a>
+                                                                <% } %>
+                                                                    <a href="/supprimer/<%= tache.id %>"
+                                                                        class="btn btn-sm btn-danger"
+                                                                        onclick="return confirm('Supprimer cette tâche ?')">Supprimer</a>
+                                                        </td>
+                                                    </tr>
+                                                    <% }) %>
+                                                        <% } else { %>
+                                                            <tr>
+                                                                <td colspan="8" class="text-center">Aucune tâche trouvée
+                                                                </td>
+                                                            </tr>
+                                                            <% } %>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            <% } %>
+
+                                <!-- page ajout -->
+                                <% if (page==='ajout' ) { %>
+                                    <div class="card col-md-6 offset-3">
+                                        <div class="card-header bg-primary text-white text-center">
+                                            <h3>Nouvelle Tâche</h3>
+                                        </div>
+                                        <div class="card-body">
+                                            <form method="POST" action="/ajout">
+                                                <div class="mb-3">
+                                                    <label class="form-label">Titre</label>
+                                                    <input type="text" name="titre" class="form-control" required>
+                                                </div>
+                                                <div class="mb-3">
+                                                    <label class="form-label">Description</label>
+                                                    <textarea name="description" class="form-control" rows="3"
+                                                        required></textarea>
+                                                </div>
+                                                <div class="mb-3">
+                                                    <label class="form-label">Responsable (Nom et Prénom)</label>
+                                                    <input type="text" name="responsable" class="form-control"
+                                                        placeholder="Ex: Ndiaye Astou" required>
+                                                </div>
+                                                <div class="mb-3">
+                                                    <label class="form-label">Priorité</label>
+                                                    <select name="priorite" class="form-control" required>
+                                                        <option value="basse">Basse</option>
+                                                        <option value="moyenne" selected>Moyenne</option>
+                                                        <option value="haute">Haute</option>
+                                                    </select>
+                                                </div>
+                                                <div class="mb-3">
+                                                    <label class="form-label">Statut</label>
+                                                    <select name="statut" class="form-control" required>
+                                                        <option value="a faire" selected>À faire</option>
+                                                        <option value="en cours">En cours</option>
+                                                        <option value="termine">Terminé</option>
+                                                    </select>
+                                                </div>
+                                                <div class="mb-3">
+                                                    <label class="form-label">Date limite</label>
+                                                    <input type="date" name="dateLimite" class="form-control" required>
+                                                </div>
+                                                <div class="d-flex justify-content-between">
+                                                    <a href="/" class="btn btn-secondary">Retour</a>
+                                                    <button type="submit" class="btn btn-primary">Ajouter</button>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </div>
+                                    <% } %>
+
+                                        <!-- page modification -->
+                                        <% if (page==='modifier' ) { %>
+                                            <div class="card col-md-6 offset-3">
+                                                <div class="card-header bg-warning text-white text-center">
+                                                    <h3>Modifier la tâche</h3>
+                                                </div>
+                                                <div class="card-body">
+                                                    <form method="POST" action="/modifier/<%= tache.id %>">
+                                                        <div class="mb-3">
+                                                            <label class="form-label">Titre</label>
+                                                            <input type="text" name="titre" class="form-control"
+                                                                value="<%= tache.titre %>" required>
+                                                        </div>
+                                                        <div class="mb-3">
+                                                            <label class="form-label">Description</label>
+                                                            <textarea name="description" class="form-control" rows="3"
+                                                                required><%= tache.description %></textarea>
+                                                        </div>
+                                                        <div class="mb-3">
+                                                            <label class="form-label">Responsable (Nom et
+                                                                Prénom)</label>
+                                                            <input type="text" name="responsable" class="form-control"
+                                                                value="<%= tache.responsable %>"
+                                                                placeholder="Ex: Ndiaye Astou" required>
+                                                        </div>
+                                                        <div class="mb-3">
+                                                            <label class="form-label">Priorité</label>
+                                                            <select name="priorite" class="form-control" required>
+                                                                <option value="basse" <%=tache.priorite==='basse'
+                                                                    ? 'selected' : '' %>>Basse</option>
+                                                                <option value="moyenne" <%=tache.priorite==='moyenne'
+                                                                    ? 'selected' : '' %>>Moyenne</option>
+                                                                <option value="haute" <%=tache.priorite==='haute'
+                                                                    ? 'selected' : '' %>>Haute</option>
+                                                            </select>
+                                                        </div>
+                                                        <div class="mb-3">
+                                                            <label class="form-label">Statut</label>
+                                                            <select name="statut" class="form-control" required>
+                                                                <option value="a faire" <%=tache.statut==='a faire'
+                                                                    ? 'selected' : '' %>>À faire</option>
+                                                                <option value="en cours" <%=tache.statut==='en cours'
+                                                                    ? 'selected' : '' %>>En cours</option>
+                                                                <option value="termine" <%=tache.statut==='termine'
+                                                                    ? 'selected' : '' %>>Terminé</option>
+                                                            </select>
+                                                        </div>
+                                                        <div class="mb-3">
+                                                            <label class="form-label">Date limite</label>
+                                                            <input type="date" name="dateLimite" class="form-control"
+                                                                value="<%= tache.date_limite %>" required>
+                                                        </div>
+                                                        <div class="d-flex justify-content-between">
+                                                            <a href="/" class="btn btn-secondary">Retour</a>
+                                                            <button type="submit"
+                                                                class="btn btn-warning">Modifier</button>
+                                                        </div>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                            <% } %>
+
+                                                <!-- page tableau de bord -->
+                                                <% if (page==='tableau' ) { %>
+                                                    <div class="row">
+                                                        <div class="col-md-6 mb-3">
+                                                            <div class="card text-center">
+                                                                <div class="card-body">
+                                                                    <h5 class="card-title">Total des tâches</h5>
+                                                                    <p class="display-1">
+                                                                        <%= total %>
+                                                                    </p>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-6 mb-3">
+                                                            <div class="card text-center">
+                                                                <div class="card-body">
+                                                                    <h5 class="card-title">Tâches terminées</h5>
+                                                                    <p class="display-1">
+                                                                        <%= termine %>
+                                                                    </p>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-6 mb-3">
+                                                            <div class="card text-center">
+                                                                <div class="card-body">
+                                                                    <h5 class="card-title">Pourcentage</h5>
+                                                                    <p class="display-1">
+                                                                        <%= pourcentage %>%
+                                                                    </p>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-6 mb-3">
+                                                            <div
+                                                                class="card text-center <%= enRetard > 0 ? 'border-danger' : '' %>">
+                                                                <div class="card-body">
+                                                                    <h5 class="card-title">Tâches en retard</h5>
+                                                                    <p
+                                                                        class="display-1 <%= enRetard > 0 ? 'text-danger' : '' %>">
+                                                                        <%= enRetard %>
+                                                                    </p>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="text-center mt-3">
+                                                        <a href="/" class="btn btn-primary">Retour à l'accueil</a>
+                                                    </div>
+                                                    <% } %>
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>
